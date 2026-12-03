@@ -1,4 +1,4 @@
-from scipy.signal import correlate2d
+from scipy.signal import correlate
 import numpy as np
 from tqdm import tqdm
 
@@ -34,9 +34,10 @@ def part1(inputs: np.ndarray):
     total_squares = 0
     for square_size in range(2, max(inputs.shape)+1):
         kernel = generate_square_kernel(square_size)
-        num_square_corners_per_loc = correlate2d(inputs, kernel, mode='valid')
+        num_square_corners_per_loc = correlate(inputs, kernel, mode='valid', method='fft')
         # When num_square_corners_per_loc == 4, then there is a square
-        total_squares += (num_square_corners_per_loc == 4).sum()
+        # using isclose instead because fft introduces some floating point errors
+        total_squares += np.isclose(num_square_corners_per_loc, 4).sum()
     
     print("part 1: ", total_squares)
 
@@ -46,9 +47,10 @@ def part2(inputs: np.ndarray):
     with tqdm() as bar: 
         for square_size in range(2, max(inputs.shape)+1):
             for kernel in generate_rotated_square_kernels(square_size):
-                num_square_corners_per_loc = correlate2d(inputs, kernel, mode='valid')
+                num_square_corners_per_loc = correlate(inputs, kernel, mode='valid', method='fft')
                 # When num_square_corners_per_loc == 4, then there is a square
-                total_squares += (num_square_corners_per_loc == 4).sum()
+                # using isclose instead because fft introduces some floating point errors
+                total_squares += np.isclose(num_square_corners_per_loc, 4).sum()
                 bar.update()
     print("part 2: ", total_squares)
 
